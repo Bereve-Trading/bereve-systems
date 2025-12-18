@@ -1,0 +1,311 @@
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from datetime import datetime
+import json
+import os
+
+import discord
+from discord.ext import commands
+from dotenv import load_dotenv
+
+from fx_messages import broadcast_fx_event  # keep your existing message logic
+
+# 🔹 Load variables from .env file BEFORE reading them
+load_dotenv()
+
+# ─────────────────────────────────────────────
+#   CONFIG (READ FROM ENVIRONMENT)
+# ─────────────────────────────────────────────
+
+TOKEN = os.getenv("DISCORD_TOKEN")
+GUILD_ID = int(os.getenv("GUILD_ID"))
+
+ASIA_CHANNEL_ID = int(os.getenv("ASIA_CHANNEL_ID"))
+LONDON_CHANNEL_ID = int(os.getenv("LONDON_CHANNEL_ID"))
+NY_CHANNEL_ID = int(os.getenv("NY_CHANNEL_ID"))
+
+print("Loaded channel IDs:")
+print(" ASIA   :", ASIA_CHANNEL_ID)
+print(" LONDON :", LONDON_CHANNEL_ID)
+print(" NY     :", NY_CHANNEL_ID)
+
+# 🔹 Map logical names to real channel IDs
+CHANNEL_MAP = {
+    "ASIA": ASIA_CHANNEL_ID,
+    "LONDON": LONDON_CHANNEL_ID,
+    "NY": NY_CHANNEL_ID,
+}
+
+# 🔹 Scheduler for FX events
+scheduler = AsyncIOScheduler(timezone="UTC")
+
+# 🔹 Load FX events config (times & names)
+with open("fx_events.json", "r", encoding="utf-8") as f:
+    FX_EVENTS = json.load(f)["events"]
+
+# ─────────────────────────────────────────────
+#   BOT INTENTS
+# ─────────────────────────────────────────────
+
+intents = discord.Intents.default()
+intents.guilds = True
+intents.members = True
+intents.message_content = True  # needed for commands
+
+bot = commands.Bot(command_prefix="!", intents=intents)
+
+# ─────────────────────────────────────────────
+#   UTILITY FUNCTIONS
+# ─────────────────────────────────────────────
+
+def session_to_channel(session: str):
+    session = session.lower()
+
+    if session == "asia":
+        return ASIA_CHANNEL_ID, "Asia Desk"
+    if session == "london":
+        return LONDON_CHANNEL_ID, "London Desk"
+    if session == "newyork" or session == "ny":
+        return NY_CHANNEL_ID, "New York Desk"
+
+    return None, None
+
+
+async def set_lock(channel: discord.TextChannel, locked: bool):
+    """
+    locked = True  → deny send
+    locked = False → allow send
+    """
+
+    overwrite = channel.overwrites_for(channel.guild.default_role)
+    overwrite.send_messages = not locked
+
+    try:
+        await channel.set_permissions(channel.guild.default_role, overwrite=overwrite)
+        return True
+    except discord.Forbidden:
+        return False
+
+
+async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
+    """
+    Wrapper around broadcast_fx_event:
+    - Sends the embed(s)
+    - Then locks/unlocks relevant session based on event['name']
+    """
+    # 1) Send the normal FX message(s)
+    await broadcast_fx_event(bot, event, channel_map)
+
+    # 2) Use the event name to decide locks/unlocks
+    name = event["name"].lower()
+
+    guild = bot.get_guild(GUILD_ID)
+    if guild is None:
+        return
+
+    # Decide which desk this event is about
+    target_channel_id = None
+    desk_label = None
+
+    if "asia" in name:
+        target_channel_id = ASIA_CHANNEL_ID
+        desk_label = "Asia Desk"
+    elif "london" in name:
+        target_channel_id = LONDON_CHANNEL_ID
+        desk_label = "London Desk"
+    elif "new york" in name or "ny" in name:
+        target_channel_id = NY_CHANNEL_ID
+        desk_label = "New York Desk"
+
+    # If we can't match it, just send the message and exit
+    if target_channel_id is None:
+        return
+
+    channel = guild.get_channel(target_channel_id)
+    if channel is None:
+        return
+
+    # Check for Open / Close in the name
+    if "open" in name:
+        # UNLOCK session
+        ok = await set_lock(channel, locked=False)
+        if ok:
+            await channel.send(f"🔓 **{desk_label} unlocked** — session is now OPEN.")
+        return
+
+    if "close" in name:
+        # LOCK session
+        ok = await set_lock(channel, locked=True)
+        if ok:
+            await channel.send(f"🔐 **{desk_label} locked** — session is now CLOSED.")
+        return
+
+    # Other event types (e.g. "Pre Open", "Reminder") just send the embed with no lock change.
+
+
+# ─────────────────────────────────────────────
+#   COMMANDS
+# ─────────────────────────────────────────────
+from discord.ext import commands
+
+@bot.command(name="open")
+@commands.has_permissions(administrator=True)
+async def open_session(ctx, session: str):
+    await handle_manual(ctx, session, unlock=True)
+
+@bot.command(name="close")
+@commands.has_permissions(administrator=True)
+async def close_session(ctx, session: str):
+    await handle_manual(ctx, session, unlock=False)
+
+
+async def handle_manual(ctx, session: str, unlock: bool):
+    session = session.lower()
+
+    channel_map = {
+        "asia": ASIA_CHANNEL_ID,
+        "london": LONDON_CHANNEL_ID,
+        "ny": NY_CHANNEL_ID,
+        "newyork": NY_CHANNEL_ID,
+    }
+
+    if session not in channel_map:
+        return await ctx.send("Use: asia / london / ny")
+
+    channel = ctx.guild.get_channel(channel_map[session])
+
+    await set_lock(channel, locked=not unlock)
+
+    action = "opened" if unlock else "closed"
+    await ctx.send(f"✔️ {session.title()} desk {action}.")
+
+@bot.command(name="fx_schedule")
+async def fx_schedule(ctx):
+    """Show all configured FX session times."""
+    lines = []
+    for event in FX_EVENTS:
+        lines.append(f"**{event['name']}** – `{event['time_utc']} UTC` → {', '.join(event['channels'])}")
+
+    text = "\n".join(lines)
+    await ctx.send(f"📅 **FX Session Schedule (UTC)**\n{text}")
+
+
+@bot.command(name="fx_all_now")
+async def fx_all_now(ctx):
+    """Send ALL FX events now for testing (including locks/unlocks)."""
+    for event in FX_EVENTS:
+        await run_fx_event(bot, event, CHANNEL_MAP)
+
+    await ctx.send("✅ Sent all FX session events for testing.")
+
+
+@bot.command()
+async def fx_test(ctx, event_name: str):
+    """Test sending a specific FX event (including locks/unlocks)."""
+    for event in FX_EVENTS:
+        if event["name"].lower() == event_name.lower():
+            await run_fx_event(bot, event, CHANNEL_MAP)
+            await ctx.send(f"Sent test event: {event['name']}")
+            return
+
+    await ctx.send(f"No event found with name '{event_name}'.")
+
+
+@bot.command(name="unlock")
+@commands.has_permissions(administrator=True)
+async def unlock(ctx, session: str):
+    """Manually unlock a session desk."""
+    channel_id, label = session_to_channel(session)
+
+    if channel_id is None:
+        return await ctx.send("Unknown session. Use: Asia, London, or NewYork.")
+
+    channel = bot.get_channel(channel_id)
+
+    ok = await set_lock(channel, locked=False)
+
+    if not ok:
+        return await ctx.send(f"❌ Missing permission to unlock {label}.")
+
+    await ctx.send(f"🔓 **{label} unlocked** — traders can now speak.")
+
+
+@bot.command(name="lock")
+@commands.has_permissions(administrator=True)
+async def lock(ctx, session: str):
+    """Manually lock a session desk."""
+    channel_id, label = session_to_channel(session)
+
+    if channel_id is None:
+        return await ctx.send("Unknown session. Use: Asia, London, or NewYork.")
+
+    channel = bot.get_channel(channel_id)
+
+    ok = await set_lock(channel, locked=True)
+
+    if not ok:
+        return await ctx.send(f"❌ Missing permission to lock {label}.")
+
+    await ctx.send(f"🔐 **{label} locked** — chat closed.")
+
+
+@bot.command(name="reset_sessions")
+@commands.has_permissions(administrator=True)
+async def reset_sessions(ctx):
+    """Hard reset: lock all desks."""
+    guild = ctx.guild
+    if guild is None:
+        return
+
+    for session_name in ["asia", "london", "newyork"]:
+        channel_id, label = session_to_channel(session_name)
+        channel = guild.get_channel(channel_id)
+        if channel:
+            await set_lock(channel, locked=True)
+            await channel.send(f"🔐 **{label} locked** — reset by admin.")
+
+    await ctx.send("🔁 All FX desks have been **locked** (reset).")
+
+
+# ─────────────────────────────────────────────
+#   SCHEDULING
+# ─────────────────────────────────────────────
+
+def schedule_fx_events(bot: commands.Bot):
+    """
+    Schedule all FX events (from fx_events.json) using APScheduler.
+    Each event will call run_fx_event which:
+    - sends the embed(s)
+    - handles any lock/unlock logic
+    """
+    for event in FX_EVENTS:
+        name = event["name"]
+        time_utc = event["time_utc"]
+        hour, minute = map(int, time_utc.split(":"))
+
+        scheduler.add_job(
+            run_fx_event,
+            "cron",
+            hour=hour,
+            minute=minute,
+            args=[bot, event, CHANNEL_MAP],
+            id=name,
+            replace_existing=True,
+        )
+
+        print(f"[FX scheduled] {name} at {time_utc} UTC")
+
+    scheduler.start()
+
+
+# ─────────────────────────────────────────────
+#   ON READY
+# ─────────────────────────────────────────────
+
+@bot.event
+async def on_ready():
+    print(f"Logged in as {bot.user} (ID: {bot.user.id})")
+    print("Bot is running.")
+    schedule_fx_events(bot)
+
+
+bot.run(TOKEN)
