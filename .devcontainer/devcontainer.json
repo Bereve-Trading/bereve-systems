@@ -1,0 +1,106 @@
+{
+	"name": "Bereve Systems",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "dev",
+    "runServices": [],
+    "privileged": true,
+    "workspaceFolder": "/workspaces/bereve-systems",
+    "shutdownAction": "stopCompose",
+    "features": {
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1.6.5": {
+            "moby": false
+        }
+    },
+    "containerEnv": {
+        "COMPOSE_PROJECT_NAME": "bereve-systems-dev_devcontainer",
+        "COMPOSE_FILE": "/workspaces/bereve-systems/.devcontainer/docker-compose.yml"
+    },
+    "postCreateCommand": "/workspaces/bereve-systems/.devcontainer/scripts/finalize.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "charliermarsh.ruff",
+                "docker.docker",
+                "eamodio.gitlens",
+                "GitHub.copilot",
+                "github.vscode-github-actions",
+                "ms-azuretools.vscode-docker",
+                "ms-azuretools.vscode-containers",
+                "ms-python.debugpy",
+                "ms-python.python",
+                "ms-vscode.remote-repositories",
+                "ms-vscode-remote.vscode-remote-extensionpack",
+                "redhat.vscode-yaml",
+                "richie5um2.vscode-sort-json",
+                "spmeesseman.vscode-taskexplorer",
+                "tamasfe.even-better-toml"
+            ]
+		},
+        "settings": {
+            "docker.containers.description": [
+                "Status"
+            ],
+            "docker.containers.label": "ContainerName",
+            "docker.containers.sortBy": "Label",
+            "docker.images.description": [
+                "CreatedTime",
+                "FullTag",
+                "Size"
+            ],
+            "docker.images.label": "ImageId",
+            "docker.volumes.description": [
+                "CreatedTime"
+            ],
+            "editor.defaultFormatter": null,
+            "editor.formatOnSave": true,
+            "editor.tabSize": 4,
+            "files.exclude": {
+                "**/__pycache__": true,
+                "**/.ruff_cache": true,
+                "**/.git": false
+            },
+            "files.watcherExclude": {
+                "**/.svelte-kit": true,
+                "**/build": true,
+                "**/node_modules": true
+            },
+            "javascript.preferences.quoteStyle": "single",
+            "python.analysis.diagnosticSeverityOverrides": {
+                "reportUndefinedVariable": "warning",
+                "reportUnusedExpression": "warning"
+            },
+            "python.defaultInterpreterPath": "/usr/local/bin/python",
+            "[python]": {
+                "editor.defaultFormatter": "charliermarsh.ruff",
+                "editor.formatOnSave": true,
+                "editor.formatOnSaveMode": "file",
+                "editor.codeActionsOnSave": {
+                    "source.organizeImports": "explicit",
+                    "source.fixAll": "explicit"
+                }
+            },
+            "redhat.telemetry.enabled": false,
+            "remote.autoForwardPorts": false,
+            "ruff.codeAction.fixViolation": {
+                "enable": true
+            },
+            "ruff.format.args": [
+                "--config=/workspaces/bereve-systems/pyproject.toml"
+            ],
+            "ruff.lint.args": [
+                "--config=/workspaces/bereve-systems/pyproject.toml"
+            ],
+            "ruff.organizeImports": true,
+            "ruff.path": [
+                "/home/vscode/.local/bin/ruff"
+            ],
+            "taskExplorer.enabledTasks": {
+                "python": false
+            },
+            "workbench.editor.pinnedTabsOnSeparateRow": true,
+            "workbench.editor.wrapTabs": true,
+            "workbench.startupEditor": "terminal",
+            "yaml.format.singleQuote": true
+        }
+	}
+}
