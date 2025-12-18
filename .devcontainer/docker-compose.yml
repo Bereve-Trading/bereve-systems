@@ -1,0 +1,14 @@
+name: bereve-systems-dev_devcontainer
+services:
+  dev:
+    image: mcr.microsoft.com/devcontainers/python:3.14-trixie
+    container_name: bereve-dev
+    command: sleep infinity
+    networks:
+      - bereve-network
+    shm_size: 1gb
+    init: true
+
+networks:
+  bereve-network:
+    name: bereve-network

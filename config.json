@@ -23,6 +23,6 @@
       "message": "London and New York overlap — maximum liquidity and volatility.",
       "volatility": "Very High",
       "strategy": "Look for momentum continuation or full reversals. Expect aggressive repricing, large imbalances, and institutional positioning."
-    },
-    {
-
+    }
+  ]
+}
