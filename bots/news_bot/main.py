@@ -1,1 +1,2 @@
 
+print("News bot starting")
