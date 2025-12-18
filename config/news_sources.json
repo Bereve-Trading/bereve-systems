@@ -1,0 +1,56 @@
+{
+  "poll_interval_seconds": 60,
+  "max_posts_per_hour": 10,
+  "source_cooldown_seconds": 300,
+
+  "tickers": [
+    "BTC",
+    "ETH",
+    "XRP",
+    "SUI",
+    "SOL"
+  ],
+
+  "keywords": [
+    "ETF",
+    "SEC",
+    "CPI",
+    "FOMC",
+    "rate",
+    "inflation",
+    "hack",
+    "exploit",
+    "bankruptcy",
+    "listing",
+    "delisting",
+    "upgrade",
+    "downgrade"
+  ],
+
+  "sources": [
+    {
+      "name": "CoinDesk",
+      "type": "rss",
+      "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+      "trust": 3
+    },
+    {
+      "name": "Binance Announcements",
+      "type": "rss",
+      "url": "https://www.binance.com/en/support/announcement/rss",
+      "trust": 3
+    },
+    {
+      "name": "ForexLive",
+      "type": "rss",
+      "url": "https://www.forexlive.com/feed/news/",
+      "trust": 2
+    },
+    {
+      "name": "FXStreet",
+      "type": "rss",
+      "url": "https://www.fxstreet.com/rss/news",
+      "trust": 2
+    }
+  ]
+}
