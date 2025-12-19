@@ -1,1 +1,15 @@
+{
+  "discord": {
+    "enabled": true,
+    "guild_id": 0,
+    "channels": {
+      "crypto_urgent": 0,
+      "crypto_tradeable": 0,
+      "crypto_digest": 0,
+      "global_urgent": 0,
+      "global_tradeable": 0,
+      "global_digest": 0
+    }
+  }
+}
 
