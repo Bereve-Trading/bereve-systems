@@ -57,5 +57,14 @@ jobs:
       - name: Add permissions to source files
         run: ssh vm 'chmod -R 755 /srv/docker/src/session_bot'
 
-      - name: Build and run container
-        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml up --build --detach session-bot'
+      - name: Build container
+        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml up build session-bot --build-arg DISCORD_AUTH_TOKEN=$DISCORD_AUTH_TOKEN --build-arg DISCORD_GUILD_ID=$DISCORD_GUILD_ID --build-arg DISCORD_ASIA_CHANNEL_ID=$DISCORD_ASIA_CHANNEL_ID --build-arg DISCORD_LONDON_CHANNEL_ID=$DISCORD_LONDON_CHANNEL_ID --build-arg DISCORD_NY_CHANNEL_ID=$DISCORD_NY_CHANNEL_ID'
+        env:
+          DISCORD_AUTH_TOKEN: ${{ secrets.DISCORD_AUTH_TOKEN }}
+          DISCORD_GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}
+          DISCORD_ASIA_CHANNEL_ID: ${{ vars.DISCORD_ASIA_CHANNEL_ID }}
+          DISCORD_LONDON_CHANNEL_ID: ${{ vars.DISCORD_LONDON_CHANNEL_ID }}
+          DISCORD_NY_CHANNEL_ID: ${{ vars.DISCORD_NY_CHANNEL_ID }}
+
+      - name: Start container
+        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml up --force-recreate --detach session-bot'
