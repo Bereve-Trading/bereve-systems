@@ -12,6 +12,9 @@ on:
           - 'dev'
           - 'prod'
 
+env:
+    WORKING_DIRECTORY: './bots/session_bot'
+
 permissions:
   contents: read
 
@@ -44,5 +47,9 @@ jobs:
           SSH_USER: ${{ vars.VM_SSH_USERNAME }}
           SSH_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
 
-      - name: Test connection
-        run: ssh vm 'whoami'
+      - name: Remove existing source files
+        run: ssh vm 'rm -rf /srv/docker/src/session_bot'
+      
+      - name: Copy new source files
+        working-directory: ${{ env.WORKING_DIRECTORY }}
+        run: scp -rp . vm:/srv/docker/src/session_bot/
