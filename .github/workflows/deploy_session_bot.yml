@@ -40,9 +40,9 @@ jobs:
             StrictHostKeyChecking no
           END
         env:
-          SSH_USER: ${{ secrets.VM_SSH_USERNAME }}
+          SSH_HOST: ${{ vars.VM_IP_ADDRESS }}
+          SSH_USER: ${{ vars.VM_SSH_USERNAME }}
           SSH_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
-          SSH_HOST: ${{ secrets.VM_IP_ADDRESS }}
 
       - name: Test connection
         run: ssh staging 'whoami'
