@@ -29,4 +29,5 @@ EOT
 
 WORKDIR /app
 
-CMD ["python", "session_unlock_bot.py"]
+# CMD ["python", "session_unlock_bot.py"]
+CMD ["sleep", "infinity"]

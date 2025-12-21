@@ -55,10 +55,10 @@ jobs:
         run: scp -rp ./* vm:/srv/docker/src/session_bot/
 
       - name: Add permissions to source files
-        run: ssh vm 'chmod -R 755 /srv/docker/src/session_bot'
+        run: ssh vm 'chown -R github:docker /srv/docker/src/session_bot && chmod -R g+rwx /srv/docker/src/session_bot'
 
       - name: Build container
-        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml build session-bot --build-arg DISCORD_AUTH_TOKEN=$DISCORD_AUTH_TOKEN --build-arg DISCORD_GUILD_ID=$DISCORD_GUILD_ID --build-arg DISCORD_ASIA_CHANNEL_ID=$DISCORD_ASIA_CHANNEL_ID --build-arg DISCORD_LONDON_CHANNEL_ID=$DISCORD_LONDON_CHANNEL_ID --build-arg DISCORD_NY_CHANNEL_ID=$DISCORD_NY_CHANNEL_ID'
+        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml build session-bot --build-arg DISCORD_AUTH_TOKEN="$DISCORD_AUTH_TOKEN" --build-arg DISCORD_GUILD_ID="$DISCORD_GUILD_ID" --build-arg DISCORD_ASIA_CHANNEL_ID="$DISCORD_ASIA_CHANNEL_ID" --build-arg DISCORD_LONDON_CHANNEL_ID="$DISCORD_LONDON_CHANNEL_ID" --build-arg DISCORD_NY_CHANNEL_ID="$DISCORD_NY_CHANNEL_ID"'
         env:
           DISCORD_AUTH_TOKEN: ${{ secrets.DISCORD_AUTH_TOKEN }}
           DISCORD_GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}
