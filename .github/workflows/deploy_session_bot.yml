@@ -45,4 +45,4 @@ jobs:
           SSH_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
 
       - name: Test connection
-        run: ssh staging 'whoami'
+        run: ssh vm 'whoami'
