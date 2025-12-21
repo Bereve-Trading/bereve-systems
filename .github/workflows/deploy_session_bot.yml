@@ -14,6 +14,7 @@ on:
 
 env:
     WORKING_DIRECTORY: './bots/session_bot'
+    DESTINATION_DIR: '/srv/docker/src/session_bot'
 
 permissions:
   contents: read
@@ -48,8 +49,14 @@ jobs:
           SSH_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
 
       - name: Remove existing source files
-        run: ssh vm 'rm -rf /srv/docker/src/session_bot'
+        run: ssh vm 'rm -rf {{ env.DESTINATION_DIR }}'
       
       - name: Copy new source files
         working-directory: ${{ env.WORKING_DIRECTORY }}
-        run: scp -rp ./* vm:/srv/docker/src/session_bot/
+        run: scp -rp ./* vm:{{ env.DESTINATION_DIR }}/
+
+      - name: Add permissions to source files
+        run: ssh vm 'chmod -R 755 {{ env.DESTINATION_DIR }}'
+
+      - name: Build and run container
+        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml up --build --detach session-bot'
