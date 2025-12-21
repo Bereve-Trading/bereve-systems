@@ -52,4 +52,4 @@ jobs:
       
       - name: Copy new source files
         working-directory: ${{ env.WORKING_DIRECTORY }}
-        run: scp -rp . vm:/srv/docker/src/session_bot/
+        run: scp -rp ./* vm:/srv/docker/src/session_bot/
