@@ -14,6 +14,7 @@ on:
 
 env:
     WORKING_DIRECTORY: './bots/session_bot'
+    CONTAINER_NAME: session_bot_${{ github.event.inputs.environment }}
 
 permissions:
   contents: read
@@ -58,7 +59,7 @@ jobs:
         run: ssh vm 'chown -R github:docker /srv/docker/src/session_bot && chmod -R g+rwx /srv/docker/src/session_bot'
 
       - name: Build container
-        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml build session-bot --build-arg DISCORD_AUTH_TOKEN="${{ secrets.DISCORD_AUTH_TOKEN }}" --build-arg DISCORD_GUILD_ID="${{ vars.DISCORD_GUILD_ID }}" --build-arg DISCORD_ASIA_CHANNEL_ID="${{ vars.DISCORD_ASIA_CHANNEL_ID }}" --build-arg DISCORD_LONDON_CHANNEL_ID="${{ vars.DISCORD_LONDON_CHANNEL_ID }}" --build-arg DISCORD_NY_CHANNEL_ID="${{ vars.DISCORD_NY_CHANNEL_ID }}"'
+        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml build ${{ env.CONTAINER_NAME }} --build-arg DISCORD_AUTH_TOKEN="${{ secrets.DISCORD_AUTH_TOKEN }}" --build-arg DISCORD_GUILD_ID="${{ vars.DISCORD_GUILD_ID }}" --build-arg DISCORD_ASIA_CHANNEL_ID="${{ vars.DISCORD_ASIA_CHANNEL_ID }}" --build-arg DISCORD_LONDON_CHANNEL_ID="${{ vars.DISCORD_LONDON_CHANNEL_ID }}" --build-arg DISCORD_NY_CHANNEL_ID="${{ vars.DISCORD_NY_CHANNEL_ID }}"'
 
       - name: Start container
-        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml up --force-recreate --detach session-bot'
+        run: ssh vm 'docker compose -f /srv/docker/docker-compose.yml up --force-recreate --detach ${{ env.CONTAINER_NAME }}'
