@@ -1,21 +1,25 @@
-# Bereve Systems – Processing Pipeline
+# Bereve Systems – Pipeline
 
-This repository follows a linear intelligence pipeline:
+This repository runs a linear event pipeline:
 
-1. Ingest
-   - Collects raw inputs (APIs, feeds, webhooks)
+1) Ingest
+- Pull raw events from sources (APIs, feeds, webhooks)
 
-2. Normalize
-   - Cleans and standardizes incoming data
+2) Normalize
+- Convert raw events into a canonical internal schema
 
-3. Intelligence
-   - Applies filtering, logic, and enrichment
-   - No execution or publishing here
+3) Intelligence
+- Decide importance, tag, enrich, and route
 
-4. Publish
-   - Sends approved outputs to Discord or other surfaces
+4) Publish
+- Format and send outputs to Discord (or other surfaces)
 
-5. Storage
-   - Persists raw and processed data
+5) Storage
+- Persist raw/processed outputs for audit and learning
 
-Bots orchestrate movement between stages.
+Bots orchestrate stage execution. Each stage should stay “pure”:
+- Ingest = collect
+- Normalize = standardize
+- Intelligence = decide
+- Publish = deliver
+- Storage = save
