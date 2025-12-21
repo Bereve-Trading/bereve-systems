@@ -16,12 +16,12 @@ load_dotenv()
 #   CONFIG (READ FROM ENVIRONMENT)
 # ─────────────────────────────────────────────
 
-TOKEN = os.getenv("DISCORD_TOKEN")
-GUILD_ID = int(os.getenv("GUILD_ID"))
+TOKEN = os.getenv("DISCORD_AUTH_TOKEN")
+GUILD_ID = int(os.getenv("DISCORD_GUILD_ID"))
 
-ASIA_CHANNEL_ID = int(os.getenv("ASIA_CHANNEL_ID"))
-LONDON_CHANNEL_ID = int(os.getenv("LONDON_CHANNEL_ID"))
-NY_CHANNEL_ID = int(os.getenv("NY_CHANNEL_ID"))
+ASIA_CHANNEL_ID = int(os.getenv("DISCORD_ASIA_CHANNEL_ID"))
+LONDON_CHANNEL_ID = int(os.getenv("DISCORD_LONDON_CHANNEL_ID"))
+NY_CHANNEL_ID = int(os.getenv("DISCORD_NY_CHANNEL_ID"))
 
 print("Loaded channel IDs:")
 print(" ASIA   :", ASIA_CHANNEL_ID)
