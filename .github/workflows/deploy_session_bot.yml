@@ -49,7 +49,7 @@ jobs:
           SSH_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
 
       - name: Remove existing source files
-        run: ssh vm 'rm -rf {{ env.DESTINATION_DIR }}'
+        run: ssh vm 'rm -rf {{ env.DESTINATION_DIR }}/*'
       
       - name: Copy new source files
         working-directory: ${{ env.WORKING_DIRECTORY }}
