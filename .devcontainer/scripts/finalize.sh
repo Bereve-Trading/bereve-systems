@@ -7,4 +7,4 @@ sudo apt install -y git-lfs net-tools iputils-ping netcat-openbsd
 
 echo -e "\n>> Running: pip install..\n"
 sudo pip install --upgrade pip
-pip install -r /workspaces/bereve-systems/requirements.txt
+pip install -r /workspaces/bereve-systems/bots/session_bot/requirements.txt
