@@ -112,7 +112,7 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
     elif "london" in name:
         target_channel_id = LONDON_CHANNEL_ID
         desk_label = "London Desk"
-    elif "new york" in name or "ny" in name:
+    elif next((True for n in ["newyork", "new york", "ny"] if n == name), False):
         target_channel_id = NY_CHANNEL_ID
         desk_label = "New York Desk"
 
