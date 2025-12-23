@@ -118,10 +118,12 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
 
     # If we can't match it, just send the message and exit
     if target_channel_id is None:
+        print(f'[FX event] No matching desk for event name: "{event["name"]}"')
         return
 
     channel = guild.get_channel(target_channel_id)
     if channel is None:
+        print(f'[FX event] No channel found for ID: {target_channel_id}')
         return
 
     # Check for Open / Close in the name
@@ -130,6 +132,9 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
         ok = await set_lock(channel, locked=False)
         if ok:
             await channel.send(f"🔓 **{desk_label} unlocked** — session is now OPEN.")
+            print(f'[FX event] Unlocked {desk_label}')
+        else:
+            print(f'[FX event] Failed to unlock {desk_label} (missing permissions)')
         return
 
     if "close" in name:
@@ -137,6 +142,9 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
         ok = await set_lock(channel, locked=True)
         if ok:
             await channel.send(f"🔐 **{desk_label} locked** — session is now CLOSED.")
+            print(f'[FX event] Locked {desk_label}')
+        else:
+            print(f'[FX event] Failed to lock {desk_label} (missing permissions)')
         return
 
     # Other event types (e.g. "Pre Open", "Reminder") just send the embed with no lock change.
