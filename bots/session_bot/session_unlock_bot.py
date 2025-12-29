@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 
 from fx_messages import broadcast_fx_event  # keep your existing message logic
 
+log = logging.getLogger('discord')
+
 # 🔹 Load variables from .env file BEFORE reading them
 load_dotenv()
 
@@ -23,10 +25,10 @@ ASIA_CHANNEL_ID = int(os.getenv("DISCORD_ASIA_CHANNEL_ID"))
 LONDON_CHANNEL_ID = int(os.getenv("DISCORD_LONDON_CHANNEL_ID"))
 NY_CHANNEL_ID = int(os.getenv("DISCORD_NY_CHANNEL_ID"))
 
-print("Loaded channel IDs:")
-print(" ASIA   :", ASIA_CHANNEL_ID)
-print(" LONDON :", LONDON_CHANNEL_ID)
-print(" NY     :", NY_CHANNEL_ID)
+log.info("Loaded channel IDs:")
+log.info(" ASIA   : %s", ASIA_CHANNEL_ID)
+log.info(" LONDON : %s", LONDON_CHANNEL_ID)
+log.info(" NY     : %s", NY_CHANNEL_ID)
 
 # 🔹 Map logical names to real channel IDs
 CHANNEL_MAP = {
@@ -118,12 +120,12 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
 
     # If we can't match it, just send the message and exit
     if target_channel_id is None:
-        print(f'[FX event] No matching desk for event name: "{event["name"]}"')
+        log.error(f'[FX error] No matching desk for event name: "{event["name"]}"')
         return
 
     channel = guild.get_channel(target_channel_id)
     if channel is None:
-        print(f'[FX event] No channel found for ID: {target_channel_id}')
+        log.error(f'[FX error] No channel found for ID: {target_channel_id}')
         return
 
     # Check for Open / Close in the name
@@ -132,9 +134,9 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
         ok = await set_lock(channel, locked=False)
         if ok:
             await channel.send(f"🔓 **{desk_label} unlocked** — session is now OPEN.")
-            print(f'[FX event] Unlocked {desk_label}')
+            log.info(f'[FX event] Unlocked {desk_label}')
         else:
-            print(f'[FX event] Failed to unlock {desk_label} (missing permissions)')
+            log.error(f'[FX error] Failed to unlock {desk_label} (missing permissions)')
         return
 
     if "close" in name:
@@ -142,9 +144,9 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
         ok = await set_lock(channel, locked=True)
         if ok:
             await channel.send(f"🔐 **{desk_label} locked** — session is now CLOSED.")
-            print(f'[FX event] Locked {desk_label}')
+            log.info(f'[FX event] Locked {desk_label}')
         else:
-            print(f'[FX event] Failed to lock {desk_label} (missing permissions)')
+            log.error(f'[FX error] Failed to lock {desk_label} (missing permissions)')
         return
 
     # Other event types (e.g. "Pre Open", "Reminder") just send the embed with no lock change.
@@ -299,7 +301,7 @@ def schedule_fx_events(bot: commands.Bot):
             replace_existing=True,
         )
 
-        print(f"[FX scheduled] {name} at {time_utc} UTC")
+        log.info(f"[FX scheduled] {name} at {time_utc} UTC")
 
     scheduler.start()
 
@@ -310,8 +312,8 @@ def schedule_fx_events(bot: commands.Bot):
 
 @bot.event
 async def on_ready():
-    print(f"Logged in as {bot.user} (ID: {bot.user.id})")
-    print("Bot is running.")
+    log.info(f"Logged in as {bot.user} (ID: {bot.user.id})")
+    log.info("Bot is running.")
     schedule_fx_events(bot)
 
 

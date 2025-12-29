@@ -1,5 +1,8 @@
 import discord
+import logging
 from datetime import datetime
+
+log = logging.getLogger('discord')
 
 # Map session keys to flag emojis
 FLAG_MAP = {
@@ -28,12 +31,12 @@ async def broadcast_fx_event(bot, event, channel_map):
     for key in channel_keys:
         channel_id = channel_map.get(key)
         if not channel_id:
-            print(f"[FX warn] No channel mapped for '{key}'")
+            log.warning(f"[FX warn] No channel mapped for '{key}'")
             continue
 
         channel = bot.get_channel(channel_id)
         if not channel:
-            print(f"[FX warn] Channel not found for ID {channel_id}")
+            log.warning(f"[FX warn] Channel not found for ID {channel_id}")
             continue
         # Normalise session key (e.g. "asia" -> "ASIA")
         session_key = str(key).upper()
@@ -76,5 +79,5 @@ async def broadcast_fx_event(bot, event, channel_map):
         embed.timestamp = datetime.utcnow()
 
         await channel.send(embed=embed)
-        print(f"[FX sent] {name} → {key} ({channel_id})")
+        log.info(f"[FX sent] {name} → {key} ({channel_id})")
 
