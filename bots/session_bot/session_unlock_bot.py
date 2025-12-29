@@ -153,7 +153,6 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
 # ─────────────────────────────────────────────
 #   COMMANDS
 # ─────────────────────────────────────────────
-from discord.ext import commands
 
 @bot.command(name="open")
 @commands.has_permissions(administrator=True)
