@@ -104,52 +104,54 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
     if guild is None:
         return
 
-    # Decide which desk this event is about
-    target_channel_id = None
-    desk_label = None
+    for part in name.split('_'):
+        log.info(f'[FX event] Processing part: "{part}" of event name: "{event["name"]}"')
+        # Decide which desk this event is about
+        target_channel_id = None
+        desk_label = None
 
-    if "asia" in name:
-        target_channel_id = ASIA_CHANNEL_ID
-        desk_label = "Asia Desk"
-    elif "london" in name:
-        target_channel_id = LONDON_CHANNEL_ID
-        desk_label = "London Desk"
-    elif next((True for n in ["newyork", "new york", "ny"] if n in name), False):
-        target_channel_id = NY_CHANNEL_ID
-        desk_label = "New York Desk"
+        if "asia" in part:
+            target_channel_id = ASIA_CHANNEL_ID
+            desk_label = "Asia Desk"
+        elif "london" in part:
+            target_channel_id = LONDON_CHANNEL_ID
+            desk_label = "London Desk"
+        elif next((True for n in ["newyork", "new york", "ny"] if n in part), False):
+            target_channel_id = NY_CHANNEL_ID
+            desk_label = "New York Desk"
 
-    # If we can't match it, just send the message and exit
-    if target_channel_id is None:
-        log.error(f'[FX error] No matching desk for event name: "{event["name"]}"')
-        return
+        # If we can't match it, just send the message and exit
+        if target_channel_id is None:
+            log.error(f'[FX error] No matching desk for event name: "{event["name"]}"')
+            continue
 
-    channel = guild.get_channel(target_channel_id)
-    if channel is None:
-        log.error(f'[FX error] No channel found for ID: {target_channel_id}')
-        return
+        channel = guild.get_channel(target_channel_id)
+        if channel is None:
+            log.error(f'[FX error] No channel found for ID: {target_channel_id}')
+            continue
 
-    # Check for Open / Close in the name
-    if "open" in name:
-        # UNLOCK session
-        ok = await set_lock(channel, locked=False)
-        if ok:
-            await channel.send(f"🔓 **{desk_label} unlocked** — session is now OPEN.")
-            log.info(f'[FX event] Unlocked {desk_label}')
-        else:
-            log.error(f'[FX error] Failed to unlock {desk_label} (missing permissions)')
-        return
+        # Check for Open / Close in the name
+        if "open" in part:
+            # UNLOCK session
+            ok = await set_lock(channel, locked=False)
+            if ok:
+                await channel.send(f"🔓 **{desk_label} unlocked** — session is now OPEN.")
+                log.info(f'[FX event] Unlocked {desk_label}')
+            else:
+                log.error(f'[FX error] Failed to unlock {desk_label} (missing permissions)')
+            continue
 
-    if "close" in name:
-        # LOCK session
-        ok = await set_lock(channel, locked=True)
-        if ok:
-            await channel.send(f"🔐 **{desk_label} locked** — session is now CLOSED.")
-            log.info(f'[FX event] Locked {desk_label}')
-        else:
-            log.error(f'[FX error] Failed to lock {desk_label} (missing permissions)')
-        return
+        elif "close" in part:
+            # LOCK session
+            ok = await set_lock(channel, locked=True)
+            if ok:
+                await channel.send(f"🔐 **{desk_label} locked** — session is now CLOSED.")
+                log.info(f'[FX event] Locked {desk_label}')
+            else:
+                log.error(f'[FX error] Failed to lock {desk_label} (missing permissions)')
+            continue
 
-    # Other event types (e.g. "Pre Open", "Reminder") just send the embed with no lock change.
+        # Other event types (e.g. "Pre Open", "Reminder") just send the embed with no lock change.
 
 
 # ─────────────────────────────────────────────
