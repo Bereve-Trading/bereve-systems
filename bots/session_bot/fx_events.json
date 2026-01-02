@@ -10,7 +10,7 @@
     },
     {
       "name": "AsiaClose_LondonOpen",
-      "time_utc": "07:00",
+      "time_utc": "08:00",
       "channels": ["ASIA", "LONDON"],
       "message": "Asia FX session closed — London FX open. London desk now active; Asia desk stands down.",
       "volatility": "High",
@@ -18,7 +18,7 @@
     },
     {
       "name": "NewYorkOpen_LondonNYOverlap",
-      "time_utc": "12:00",
+      "time_utc": "13:00",
       "channels": ["LONDON", "NY"],
       "message": "New York FX open — London and New York desks both active (overlap session). Maximum global liquidity.",
       "volatility": "Very High",
@@ -26,7 +26,7 @@
     },
     {
       "name": "LondonClose_NYOnly",
-      "time_utc": "16:00",
+      "time_utc": "16:30",
       "channels": ["NY", "LONDON"],
       "message": "London FX session closed — New York desk remains active alone.",
       "volatility": "Medium → High",
@@ -34,7 +34,7 @@
     },
     {
       "name": "NewYorkClose_PreAsia",
-      "time_utc": "21:00",
+      "time_utc": "22:00",
       "channels": ["NY", "ASIA"],
       "message": "New York FX session closed — desks reset before Asia open.",
       "volatility": "Low",
