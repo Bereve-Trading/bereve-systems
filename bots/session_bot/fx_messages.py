@@ -142,7 +142,7 @@ async def broadcast_fx_news(bot, session_key, channel_map):
         log.info(f'[FX news] no news events found for {session_key} session')
         return None
 
-    for idx, batch in enumerate(batched(session_events, 20)):
+    for idx, batch in enumerate(batched(session_events, 12)):
         if not idx:
             embed = discord.Embed(
                 title=f'{session_key} News',
