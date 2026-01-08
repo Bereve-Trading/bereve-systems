@@ -6,7 +6,7 @@ import json
 import discord
 from discord.ext import commands
 
-from fx_messages import broadcast_fx_event  # keep your existing message logic
+from fx_messages import broadcast_fx_event, broadcast_fx_news  # keep your existing message logic
 
 log = logging.getLogger('discord')
 
@@ -104,16 +104,20 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
         log.info(f'[FX event] Processing part: "{part}" of event name: "{event["name"]}"')
         # Decide which desk this event is about
         target_channel_id = None
+        session_key = None
         desk_label = None
 
         if "asia" in part:
             target_channel_id = ASIA_CHANNEL_ID
+            session_key = 'ASIA'
             desk_label = "Asia Desk"
         elif "london" in part:
             target_channel_id = LONDON_CHANNEL_ID
+            session_key = 'LONDON'
             desk_label = "London Desk"
         elif next((True for n in ["newyork", "new york", "ny"] if n in part), False):
             target_channel_id = NY_CHANNEL_ID
+            session_key = 'NY'
             desk_label = "New York Desk"
 
         # If we can't match it, just send the message and exit
@@ -133,6 +137,7 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
             if ok:
                 await channel.send(f"🔓 **{desk_label} unlocked** — session is now OPEN.")
                 log.info(f'[FX event] Unlocked {desk_label}')
+                await broadcast_fx_news(bot, session_key, channel_map)
             else:
                 log.error(f'[FX error] Failed to unlock {desk_label} (missing permissions)')
             continue
