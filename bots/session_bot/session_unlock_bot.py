@@ -1,29 +1,25 @@
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from os import getenv
 import logging
 import json
-import os
 
 import discord
 from discord.ext import commands
-from dotenv import load_dotenv
 
 from fx_messages import broadcast_fx_event  # keep your existing message logic
 
 log = logging.getLogger('discord')
 
-# 🔹 Load variables from .env file BEFORE reading them
-load_dotenv()
-
 # ─────────────────────────────────────────────
 #   CONFIG (READ FROM ENVIRONMENT)
 # ─────────────────────────────────────────────
 
-TOKEN = os.getenv("DISCORD_AUTH_TOKEN")
-GUILD_ID = int(os.getenv("DISCORD_GUILD_ID"))
+TOKEN = getenv("DISCORD_AUTH_TOKEN")
+GUILD_ID = int(getenv("DISCORD_GUILD_ID"))
 
-ASIA_CHANNEL_ID = int(os.getenv("DISCORD_ASIA_CHANNEL_ID"))
-LONDON_CHANNEL_ID = int(os.getenv("DISCORD_LONDON_CHANNEL_ID"))
-NY_CHANNEL_ID = int(os.getenv("DISCORD_NY_CHANNEL_ID"))
+ASIA_CHANNEL_ID = int(getenv("DISCORD_ASIA_CHANNEL_ID"))
+LONDON_CHANNEL_ID = int(getenv("DISCORD_LONDON_CHANNEL_ID"))
+NY_CHANNEL_ID = int(getenv("DISCORD_NY_CHANNEL_ID"))
 
 log.info("Loaded channel IDs:")
 log.info(" ASIA   : %s", ASIA_CHANNEL_ID)
