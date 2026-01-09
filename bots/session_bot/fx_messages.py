@@ -123,7 +123,7 @@ async def broadcast_fx_news(bot, session_key, channel_map):
         log.info('[FX news] no news events found for today')
         return None
 
-    dt_now = datetime.now(ZoneInfo('US/Eastern')).replace(second=0, microsecond=0)
+    dt_now = datetime.now(ZoneInfo('America/New_York')).replace(second=0, microsecond=0)
     dt_start = dt_now - timedelta(minutes = 5)
     dt_end = dt_now + timedelta(hours = 8)
     embed_color = COLOR_MAP.get(session_key, discord.Color.dark_grey())
