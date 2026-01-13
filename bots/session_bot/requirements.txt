@@ -1,4 +1,4 @@
+aiohttp
 discord.py
 apscheduler
-python-dotenv
 pytz

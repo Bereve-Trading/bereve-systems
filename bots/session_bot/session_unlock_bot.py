@@ -1,29 +1,25 @@
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from os import getenv
 import logging
 import json
-import os
 
 import discord
 from discord.ext import commands
-from dotenv import load_dotenv
 
-from fx_messages import broadcast_fx_event  # keep your existing message logic
+from fx_messages import broadcast_fx_event, broadcast_fx_news  # keep your existing message logic
 
 log = logging.getLogger('discord')
-
-# 🔹 Load variables from .env file BEFORE reading them
-load_dotenv()
 
 # ─────────────────────────────────────────────
 #   CONFIG (READ FROM ENVIRONMENT)
 # ─────────────────────────────────────────────
 
-TOKEN = os.getenv("DISCORD_AUTH_TOKEN")
-GUILD_ID = int(os.getenv("DISCORD_GUILD_ID"))
+TOKEN = getenv("DISCORD_AUTH_TOKEN")
+GUILD_ID = int(getenv("DISCORD_GUILD_ID"))
 
-ASIA_CHANNEL_ID = int(os.getenv("DISCORD_ASIA_CHANNEL_ID"))
-LONDON_CHANNEL_ID = int(os.getenv("DISCORD_LONDON_CHANNEL_ID"))
-NY_CHANNEL_ID = int(os.getenv("DISCORD_NY_CHANNEL_ID"))
+ASIA_CHANNEL_ID = int(getenv("DISCORD_ASIA_CHANNEL_ID"))
+LONDON_CHANNEL_ID = int(getenv("DISCORD_LONDON_CHANNEL_ID"))
+NY_CHANNEL_ID = int(getenv("DISCORD_NY_CHANNEL_ID"))
 
 log.info("Loaded channel IDs:")
 log.info(" ASIA   : %s", ASIA_CHANNEL_ID)
@@ -108,16 +104,20 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
         log.info(f'[FX event] Processing part: "{part}" of event name: "{event["name"]}"')
         # Decide which desk this event is about
         target_channel_id = None
+        session_key = None
         desk_label = None
 
         if "asia" in part:
             target_channel_id = ASIA_CHANNEL_ID
+            session_key = 'ASIA'
             desk_label = "Asia Desk"
         elif "london" in part:
             target_channel_id = LONDON_CHANNEL_ID
+            session_key = 'LONDON'
             desk_label = "London Desk"
         elif next((True for n in ["newyork", "new york", "ny"] if n in part), False):
             target_channel_id = NY_CHANNEL_ID
+            session_key = 'NY'
             desk_label = "New York Desk"
 
         # If we can't match it, just send the message and exit
@@ -137,6 +137,7 @@ async def run_fx_event(bot: commands.Bot, event: dict, channel_map: dict):
             if ok:
                 await channel.send(f"🔓 **{desk_label} unlocked** — session is now OPEN.")
                 log.info(f'[FX event] Unlocked {desk_label}')
+                await broadcast_fx_news(bot, session_key, channel_map)
             else:
                 log.error(f'[FX error] Failed to unlock {desk_label} (missing permissions)')
             continue
