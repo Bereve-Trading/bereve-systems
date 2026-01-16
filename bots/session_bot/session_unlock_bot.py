@@ -5,6 +5,7 @@ import json
 
 import discord
 from discord.ext import commands
+from discord import Thread
 
 from fx_messages import broadcast_fx_event, broadcast_fx_news  # keep your existing message logic
 
@@ -20,6 +21,9 @@ GUILD_ID = int(getenv("DISCORD_GUILD_ID"))
 ASIA_CHANNEL_ID = int(getenv("DISCORD_ASIA_CHANNEL_ID"))
 LONDON_CHANNEL_ID = int(getenv("DISCORD_LONDON_CHANNEL_ID"))
 NY_CHANNEL_ID = int(getenv("DISCORD_NY_CHANNEL_ID"))
+
+TREE_BOT_ID = int(getenv("DISCORD_TREE_BOT_ID"))
+TREE_CHANNEL_ID = int(getenv("DISCORD_TREE_CHANNEL_ID"))
 
 log.info("Loaded channel IDs:")
 log.info(" ASIA   : %s", ASIA_CHANNEL_ID)
@@ -318,6 +322,16 @@ async def on_ready():
     log.info(f"Logged in as {bot.user} (ID: {bot.user.id})")
     log.info("Bot is running.")
     schedule_fx_events(bot)
+
+
+@bot.event
+async def on_message(message):
+    is_tree_thread = isinstance(message.channel, Thread) and message.channel.parent.id == TREE_CHANNEL_ID
+
+    if message.author.id == TREE_BOT_ID and not is_tree_thread:
+        if message.mentions:
+            await message.mentions[0].send(f'Please run "fc" commands inside a thread in https://discord.com/channels/{GUILD_ID}/{TREE_CHANNEL_ID}')
+        await message.delete()
 
 
 bot.run(TOKEN)
