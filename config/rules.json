@@ -1,0 +1,208 @@
+{
+  "mode": "intraday",
+  "tickers_primary": ["BTC", "ETH", "XRP", "SUI", "SOL", "MOODENG", "PEPE"],
+  "ticker_aliases": {
+    "BTC": ["bitcoin"],
+    "ETH": ["ethereum", "ether"],
+    "XRP": ["ripple"],
+    "SOL": ["solana"],
+    "SUI": ["sui"],
+    "MOODENG": ["moodeng", "moo deng"],
+    "PEPE": ["pepe"]
+  },
+
+  "dedupe": {
+    "enabled": true,
+    "window_hours": 24
+  },
+
+  "confirmation": {
+    "enabled": true,
+    "window_seconds": 180,
+    "min_distinct_sources": 2,
+    "boost_score": 3
+  },
+
+  "thresholds": {
+    "crypto": {
+      "urgent_min_score": 9,
+      "tradeable_min_score": 6,
+      "digest_min_score": 3
+    },
+    "global": {
+      "urgent_min_score": 9,
+      "tradeable_min_score": 6,
+      "digest_min_score": 3
+    }
+  },
+
+  "categories": [
+    "EXCHANGE",
+    "REGULATION",
+    "HACK",
+    "STABLECOIN",
+    "MACRO",
+    "GEOPOLITICS",
+    "WEATHER",
+    "ENERGY",
+    "SUPPLY_CHAIN",
+    "PROTOCOL",
+    "FLOWS",
+    "LIQUIDATIONS"
+  ],
+
+  "urgent_triggers": {
+    "crypto": [
+      "hack",
+      "exploit",
+      "drain",
+      "breach",
+      "depeg",
+      "withdrawals halted",
+      "halts withdrawals",
+      "suspended withdrawals",
+      "outage",
+      "chain halt",
+      "listing",
+      "delisting",
+      "sec charges",
+      "cftc charges",
+      "etf approved",
+      "etf approval",
+      "etf rejected",
+      "lawsuit",
+      "settlement"
+    ],
+    "global": [
+      "missile",
+      "airstrike",
+      "invasion",
+      "state of emergency",
+      "martial law",
+      "sanctions",
+      "terror attack",
+      "nuclear",
+      "shipping disrupted",
+      "strait of hormuz",
+      "red sea",
+      "suez",
+      "hurricane",
+      "major earthquake",
+      "tsunami",
+      "wildfire",
+      "flooding",
+      "blackout",
+      "emergency rate",
+      "surprise rate",
+      "rate hike",
+      "rate cut"
+    ]
+  },
+
+  "scoring": {
+    "base_trust_weight": 1,
+    "trust_multiplier": 1.2,
+
+    "weights": {
+      "contains_primary_ticker": 4,
+      "contains_any_ticker": 2,
+
+      "keyword_strong": 4,
+      "keyword_medium": 2,
+      "keyword_light": 1
+    },
+
+    "keywords_strong": [
+      "hack",
+      "exploit",
+      "drain",
+      "depeg",
+      "listing",
+      "delisting",
+      "halts withdrawals",
+      "suspended withdrawals",
+      "sec",
+      "cftc",
+      "etf approved",
+      "etf rejected",
+      "lawsuit",
+      "settlement",
+      "sanctions",
+      "airstrike",
+      "missile",
+      "hurricane",
+      "earthquake"
+    ],
+
+    "keywords_medium": [
+      "cpi",
+      "fomc",
+      "rate",
+      "inflation",
+      "jobs report",
+      "nfp",
+      "gdp",
+      "oil",
+      "gas",
+      "pipeline",
+      "shipping",
+      "red sea",
+      "suez",
+      "treasury",
+      "central bank",
+      "outage",
+      "halt"
+    ],
+
+    "keywords_light": [
+      "upgrade",
+      "fork",
+      "airdrop",
+      "partnership",
+      "funding",
+      "acquires",
+      "launches",
+      "approves",
+      "rejects"
+    ]
+  },
+
+  "routing": {
+    "crypto": {
+      "urgent_categories": ["EXCHANGE", "HACK", "STABLECOIN", "REGULATION"],
+      "tradeable_categories": ["MACRO", "FLOWS", "LIQUIDATIONS", "PROTOCOL"]
+    },
+    "global": {
+      "urgent_categories": ["GEOPOLITICS", "WEATHER", "ENERGY", "SUPPLY_CHAIN", "MACRO"],
+      "tradeable_categories": ["MACRO", "ENERGY", "SUPPLY_CHAIN", "GEOPOLITICS"]
+    }
+  },
+
+  "explain_templates": {
+    "EXCHANGE": {
+      "why": "Exchange action can change liquidity/attention fast.",
+      "action": "Expect volatility spikes and fast retraces; reduce leverage if headline flow accelerates."
+    },
+    "HACK": {
+      "why": "Security events trigger risk-off and forced selling.",
+      "action": "Expect sharp wicks; avoid fading early moves until spreads normalize."
+    },
+    "REGULATION": {
+      "why": "Regulatory action can reprice risk quickly across majors and alts.",
+      "action": "Watch BTC/ETH reaction first; expect correlation spikes."
+    },
+    "MACRO": {
+      "why": "Macro surprises can flip risk-on/risk-off conditions intraday.",
+      "action": "Expect whipsaw around releases; wait for first reaction then trade structure."
+    },
+    "GEOPOLITICS": {
+      "why": "Escalation headlines often create sudden risk-off volatility.",
+      "action": "Expect spikes in volatility; tighten risk and avoid overexposure during headline bursts."
+    },
+    "WEATHER": {
+      "why": "Severe weather can disrupt energy/supply chains and trigger volatility.",
+      "action": "Expect second-order moves (oil/FX → risk sentiment); trade only clean setups."
+    }
+  }
+}
+

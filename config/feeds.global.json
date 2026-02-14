@@ -1,0 +1,74 @@
+{
+  "desk": "global",
+  "poll_interval_seconds": 90,
+  "items_per_source": 20,
+  "sources": [
+    {
+      "name": "ForexLive",
+      "type": "rss",
+      "url": "https://www.forexlive.com/feed/news/",
+      "trust": 3
+    },
+    {
+      "name": "FXStreet",
+      "type": "rss",
+      "url": "https://www.fxstreet.com/rss/news",
+      "trust": 3
+    },
+    {
+      "name": "SEC Press Releases",
+      "type": "rss",
+      "url": "https://www.sec.gov/news/pressreleases.rss",
+      "trust": 5
+    },
+    {
+      "name": "CFTC Press Releases",
+      "type": "rss",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/rss",
+      "trust": 5
+    },
+    {
+      "name": "Federal Reserve Press Releases",
+      "type": "rss",
+      "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "trust": 5
+    },
+    {
+      "name": "ECB Press Releases",
+      "type": "rss",
+      "url": "https://www.ecb.europa.eu/press/rss/press.xml",
+      "trust": 5
+    },
+    {
+      "name": "BBC World",
+      "type": "rss",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "trust": 4
+    },
+    {
+      "name": "Al Jazeera",
+      "type": "rss",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "trust": 4
+    },
+    {
+      "name": "USGS Earthquakes (M2.5+)",
+      "type": "rss",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.atom",
+      "trust": 5
+    },
+    {
+      "name": "GDACS Alerts",
+      "type": "rss",
+      "url": "https://www.gdacs.org/xml/rss.xml",
+      "trust": 5
+    },
+    {
+      "name": "ReliefWeb Updates",
+      "type": "rss",
+      "url": "https://reliefweb.int/updates/rss.xml",
+      "trust": 4
+    }
+  ]
+}
+
