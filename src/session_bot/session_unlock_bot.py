@@ -306,21 +306,24 @@ async def chart2(ctx, symbol: str, timeframe: str, *indicators):
     
     # 3. Parse the dynamic indicators (e.g., 'sma21', 'kc20')
     # This Regex matches letters first, then numbers: group(1)='sma', group(2)='21'
-    pattern = re.compile(r'([a-zA-Z]+)(\d+)')
+    pattern = re.compile(r"^([a-zA-Z]+)(\d*)$")
     
     for item in indicators:
         match = pattern.match(item.lower())
         if match:
             indicator_name = match.group(1)
             indicator_value = match.group(2)
+            
+            # 2. THE FIX: If the regex didn't find any numbers, default to 'true'
+            if not indicator_value:
+                indicator_value = 'true'
+                
             query_params.append((indicator_name, indicator_value))
             
-    # 4. Safely encode the parameters into a proper URL query string
     query_string = urllib.parse.urlencode(query_params)
-    final_url = f'{base_url}?{query_string}'
+    final_url = f"{base_url}?{query_string}"
     
-    # --- For demonstration ---
-    log.info(f'Generated URL: {final_url}')
+    print(f"Generated URL: {final_url}")
     # You would then pass 'final_url' into your Playwright function here
     
     async with async_playwright() as p:
@@ -403,6 +406,8 @@ async def on_message(message):
             await message.mentions[0].send(f'Please run "fc" commands inside a thread in https://discord.com/channels/{GUILD_ID}/{TREE_CHANNEL_ID}')
         await message.delete()
         return
+
+    await bot.process_commands(message)
 
     # msg = message.content
 
