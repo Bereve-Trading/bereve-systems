@@ -1,7 +1,9 @@
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from playwright.async_api import async_playwright
 from os import getenv
 import logging
 import json
+import io
 
 import discord
 from discord.ext import commands
@@ -337,7 +339,38 @@ async def on_message(message):
     msg = message.content.lower()
 
     if msg.startswith('!chart'):
-        await message.channel.send(msg)
+
+        url = msg.split(' ')[1]
+
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+            page = await browser.new_page()
+
+            async with page.expect_download() as download_info:
+                await page.goto(url)
+                
+            download = await download_info.value        
+            temp_path = await download.path()
+            
+            with open(temp_path, 'rb') as f:
+                binary_content = f.read()
+                
+            await browser.close()
+
+        file_name = 'chart_image.png'
+        image_stream = io.BytesIO(binary_content)
+        image_file = discord.File(image_stream, filename=file_name)
+
+        embed = discord.Embed(
+            title='Here is the requested chart', 
+            color=discord.Color.teal()
+        )
+    
+        embed.set_image(url=f'attachment://{file_name}')
+    
+        await message.channel.send(embed=embed, file=image_file)
+
+        return
 
 
 bot.run(TOKEN)
