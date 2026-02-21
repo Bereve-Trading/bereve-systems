@@ -28,9 +28,9 @@ export default defineConfig({
         port: 5274,
         proxy: {
             '^/api/.*': {
-                target: 'http://10.10.10.118:8001/',
+                target: 'http://localhost:8000/',
                 changeOrigin: true,
-                cookieDomainRewrite: '10.10.10.118'
+                cookieDomainRewrite: 'localhost'
             }
         },
     },
