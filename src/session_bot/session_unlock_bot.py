@@ -4,6 +4,8 @@ from os import getenv
 import logging
 import json
 import io
+import re
+import urllib.parse
 
 import discord
 from discord.ext import commands
@@ -284,6 +286,72 @@ async def reset_sessions(ctx):
     await ctx.send("🔁 All FX desks have been **locked** (reset).")
 
 
+@bot.command()
+async def chart(ctx, symbol: str, timeframe: str, *indicators):
+    base_url = 'http://frontend-dev:3000/'
+    
+    # 1. Format the base positional arguments
+    # Automatically append '_USDT' if the user just types 'BTC'
+    formatted_symbol = symbol.upper()
+    if '_' not in formatted_symbol:
+        formatted_symbol += '_USDT'
+        
+    # 2. Use a list of tuples for parameters (instead of a dict)
+    # This is crucial because a dict will overwrite 'sma=21' with 'sma=200'
+    query_params = [
+        ('symbol', formatted_symbol),
+        ('timeframe', timeframe.lower()),
+        ('download', 'true') # Always force the download flag
+    ]
+    
+    # 3. Parse the dynamic indicators (e.g., 'sma21', 'kc20')
+    # This Regex matches letters first, then numbers: group(1)='sma', group(2)='21'
+    pattern = re.compile(r'([a-zA-Z]+)(\d+)')
+    
+    for item in indicators:
+        match = pattern.match(item.lower())
+        if match:
+            indicator_name = match.group(1)
+            indicator_value = match.group(2)
+            query_params.append((indicator_name, indicator_value))
+            
+    # 4. Safely encode the parameters into a proper URL query string
+    query_string = urllib.parse.urlencode(query_params)
+    final_url = f'{base_url}?{query_string}'
+    
+    # --- For demonstration ---
+    log.info(f'Generated URL: {final_url}')
+    # You would then pass 'final_url' into your Playwright function here
+    
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        page = await browser.new_page()
+
+        async with page.expect_download() as download_info:
+            await page.goto(final_url)
+            
+        download = await download_info.value        
+        temp_path = await download.path()
+        
+        with open(temp_path, 'rb') as f:
+            binary_content = f.read()
+            
+        await browser.close()
+
+    file_name = 'chart_image.png'
+    image_stream = io.BytesIO(binary_content)
+    image_file = discord.File(image_stream, filename=file_name)
+
+    embed = discord.Embed(
+        title='Here is the requested chart', 
+        color=discord.Color.teal()
+    )
+
+    embed.set_image(url=f'attachment://{file_name}')
+
+    await ctx.send(embed=embed, file=image_file)
+
+
 # ─────────────────────────────────────────────
 #   SCHEDULING
 # ─────────────────────────────────────────────
@@ -336,41 +404,41 @@ async def on_message(message):
         await message.delete()
         return
 
-    msg = message.content
+    # msg = message.content
 
-    if msg.startswith('!chart'):
+    # if msg.startswith('!chart'):
 
-        url = msg.split(' ')[1]
+    #     url = msg.split(' ')[1]
 
-        async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=True)
-            page = await browser.new_page()
+    #     async with async_playwright() as p:
+    #         browser = await p.chromium.launch(headless=True)
+    #         page = await browser.new_page()
 
-            async with page.expect_download() as download_info:
-                await page.goto(url)
+    #         async with page.expect_download() as download_info:
+    #             await page.goto(url)
                 
-            download = await download_info.value        
-            temp_path = await download.path()
+    #         download = await download_info.value        
+    #         temp_path = await download.path()
             
-            with open(temp_path, 'rb') as f:
-                binary_content = f.read()
+    #         with open(temp_path, 'rb') as f:
+    #             binary_content = f.read()
                 
-            await browser.close()
+    #         await browser.close()
 
-        file_name = 'chart_image.png'
-        image_stream = io.BytesIO(binary_content)
-        image_file = discord.File(image_stream, filename=file_name)
+    #     file_name = 'chart_image.png'
+    #     image_stream = io.BytesIO(binary_content)
+    #     image_file = discord.File(image_stream, filename=file_name)
 
-        embed = discord.Embed(
-            title='Here is the requested chart', 
-            color=discord.Color.teal()
-        )
+    #     embed = discord.Embed(
+    #         title='Here is the requested chart', 
+    #         color=discord.Color.teal()
+    #     )
     
-        embed.set_image(url=f'attachment://{file_name}')
+    #     embed.set_image(url=f'attachment://{file_name}')
     
-        await message.channel.send(embed=embed, file=image_file)
+    #     await message.channel.send(embed=embed, file=image_file)
 
-        return
+    #     return
 
 
 bot.run(TOKEN)
