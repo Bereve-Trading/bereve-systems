@@ -286,7 +286,7 @@ async def reset_sessions(ctx):
     await ctx.send("🔁 All FX desks have been **locked** (reset).")
 
 
-@bot.command()
+@bot.command(name='chart2')
 async def chart2(ctx, symbol: str, timeframe: str, *indicators):
     base_url = 'http://frontend-dev:3000/'
     
