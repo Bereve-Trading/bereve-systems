@@ -336,7 +336,7 @@ async def on_message(message):
         await message.delete()
         return
 
-    msg = message.content.lower()
+    msg = message.content
 
     if msg.startswith('!chart'):
 
