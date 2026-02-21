@@ -12,6 +12,8 @@ export default defineConfig({
         allowedHosts: [
             'apps.berevetrading.com',
             'apps-dev.berevetrading.com',
+            'frontend-prod',
+            'frontend-dev'
         ],
         proxy: {
             '^/api/.*': {

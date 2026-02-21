@@ -31,7 +31,7 @@ RUN <<EOT
     pip install --no-cache-dir --no-compile --upgrade pip
     pip install --no-cache-dir --no-compile -r /app/requirements.txt
     rm /app/requirements.txt
-    playwright install chromium
+    playwright install --with-deps chromium
 EOT
 
 WORKDIR /app
