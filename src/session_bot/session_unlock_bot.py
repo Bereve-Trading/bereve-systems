@@ -287,7 +287,7 @@ async def reset_sessions(ctx):
 
 
 @bot.command()
-async def chart(ctx, symbol: str, timeframe: str, *indicators):
+async def chart2(ctx, symbol: str, timeframe: str, *indicators):
     base_url = 'http://frontend-dev:3000/'
     
     # 1. Format the base positional arguments
