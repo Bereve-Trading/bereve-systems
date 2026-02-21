@@ -7,9 +7,10 @@ sudo apt install -y git-lfs net-tools iputils-ping netcat-openbsd
 
 echo -e "\n>> Running: pip install..\n"
 sudo pip install --upgrade pip
-pip install -r ../src/backend/requirements.txt -r ../src/session_bot/requirements.txt
+pip install -r ./src/backend/requirements.txt -r ./src/session_bot/requirements.txt
 
 echo -e "\n>> Running: npm install..\n"
-cd /workspaces/bereve-systems/src/frontend
+cd ./src/frontend
 npm install -g npm@latest
 npm install
+npm run build

@@ -21,9 +21,11 @@
         "vscode": {
             "extensions": [
                 "charliermarsh.ruff",
+                "christian-kohler.npm-intellisense",
+                "dbaeumer.vscode-eslint",
                 "docker.docker",
                 "eamodio.gitlens",
-                "GitHub.copilot",
+                "esbenp.prettier-vscode",
                 "github.vscode-github-actions",
                 "ms-azuretools.vscode-docker",
                 "ms-azuretools.vscode-containers",
