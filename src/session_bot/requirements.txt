@@ -1,0 +1,5 @@
+aiohttp
+apscheduler
+discord.py
+playwright
+pytz
