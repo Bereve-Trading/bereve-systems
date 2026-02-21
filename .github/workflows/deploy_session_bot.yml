@@ -13,9 +13,9 @@ on:
           - 'prod'
 
 env:
-    WORKING_DIRECTORY: ./bots/session_bot
+    WORKING_DIRECTORY: ./src/session_bot
     DESTINATION_DIR: /srv/docker/src/session_bot
-    CONTAINER_NAME: session_bot_${{ github.event.inputs.environment }}
+    CONTAINER_NAME: session-bot-${{ github.event.inputs.environment }}
     COMPOSE_FILE: /srv/docker/docker-compose.yml
 
 permissions:
