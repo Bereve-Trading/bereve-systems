@@ -1,4 +1,5 @@
 from pathlib import Path
+from os import getenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -8,10 +9,11 @@ APPS_DIR = BASE_DIR / 'apps'
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-im@f10+h17i9p4brsqu5ugh^t_=qf6=*r=ju4q8a(&tr1ft(xz"
+SECRET_KEY = getenv('DJANGO_SECRET_KEY')
+ENVIRON = getenv('ENVIRON')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = ENVIRON == 'dev'
 
 ALLOWED_HOSTS = ['*']
 

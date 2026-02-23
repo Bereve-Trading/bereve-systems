@@ -1,4 +1,9 @@
+# syntax=docker/dockerfile-upstream:master-labs
+
 FROM node:trixie-slim
+
+ARG ENVIRON
+ENV ENVIRON=${ENVIRON}
 
 COPY . /app
 

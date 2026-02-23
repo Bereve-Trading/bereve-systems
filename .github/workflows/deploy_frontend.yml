@@ -61,7 +61,7 @@ jobs:
         run: ssh vm 'chown -R github:docker /${{ env.DESTINATION_DIR }} && chmod -R g+rwx /${{ env.DESTINATION_DIR }}'
 
       - name: Build container
-        run: ssh vm 'docker compose -f ${{ env.COMPOSE_FILE }} build ${{ env.CONTAINER_NAME }}'
+        run: ssh vm 'docker compose -f ${{ env.COMPOSE_FILE }} build ${{ env.CONTAINER_NAME }} --build-arg ENVIRON="${{ github.event.inputs.environment }}"'
 
       - name: Start container
         run: ssh vm 'docker compose -f ${{ env.COMPOSE_FILE }} up --force-recreate --detach ${{ env.CONTAINER_NAME }}'
