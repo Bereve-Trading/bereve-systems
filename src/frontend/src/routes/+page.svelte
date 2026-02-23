@@ -93,7 +93,7 @@
             vertAlign: 'top',
             lines: [
                 {
-                    text: `${data.cfg.symbol} - ${data.cfg.timeframe}`,
+                    text: `${data.cfg.symbol} - ${data.cfg.timeframe} - ${data.cfg.exchange}`,
                     color: 'gray',
                     fontSize: 16,
                 },

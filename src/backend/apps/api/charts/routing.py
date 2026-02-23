@@ -124,7 +124,7 @@ async def fetch_candles(cfg):
                 compute_vwap().alias('vwap')
             )
 
-        return pl.DataFrame(
+        return str(exchange), pl.DataFrame(
             ohlcv,
             schema = ['time', 'open', 'high', 'low', 'close', 'volume'],
             orient = 'row'
@@ -136,9 +136,9 @@ async def fetch_candles(cfg):
 @router.get('')
 async def data(request, q: Query[ChartRequestSchema]):
     cfg = q.dict()
-    candles = await fetch_candles(cfg)
+    exchange, candles = await fetch_candles(cfg)
     
     return {
         'candles': candles,
-        'cfg': cfg
+        'cfg': cfg | {'exchange': exchange}
     }
