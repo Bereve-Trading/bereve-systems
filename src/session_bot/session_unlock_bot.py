@@ -6,6 +6,7 @@ import json
 import io
 import re
 import urllib.parse
+import aiohttp
 
 import discord
 from discord.ext import commands
@@ -28,6 +29,8 @@ NY_CHANNEL_ID = int(getenv("DISCORD_NY_CHANNEL_ID"))
 
 TREE_BOT_ID = int(getenv("DISCORD_TREE_BOT_ID"))
 TREE_CHANNEL_ID = int(getenv("DISCORD_TREE_CHANNEL_ID"))
+
+ENVIRON = getenv("ENVIRON")
 
 log.info("Loaded channel IDs:")
 log.info(" ASIA   : %s", ASIA_CHANNEL_ID)
@@ -286,45 +289,143 @@ async def reset_sessions(ctx):
     await ctx.send("🔁 All FX desks have been **locked** (reset).")
 
 
+_cached_schema = None
+
+
 @bot.command(name='chart2')
-async def chart2(ctx, symbol: str, timeframe: str, *indicators):
-    base_url = 'http://frontend-dev:3000/'
+async def chart2(ctx, symbol: str = None, timeframe: str = None, *indicators):
+    global _cached_schema
+    base_url = f'http://frontend-{ENVIRON}:3000/'
+    schema_url = f'http://backend-{ENVIRON}:8000/api/openapi.json'
     
-    # 1. Format the base positional arguments
-    # Automatically append '_USDT' if the user just types 'BTC'
-    formatted_symbol = symbol.upper()
-    if '_' not in formatted_symbol:
-        formatted_symbol += '_USDT'
+    # --- 1. Fetch & Parse the OpenAPI Schema (Needed for both help and validation) ---
+    if not _cached_schema:
+        async with aiohttp.ClientSession() as session:
+            try:
+                async with session.get(schema_url) as resp:
+                    if resp.status == 200:
+                        _cached_schema = await resp.json()
+                    else:
+                        await ctx.send("❌ Error: Could not fetch API schema.")
+                        return
+            except Exception as e:
+                await ctx.send(f"❌ Error connecting to API docs: {e}")
+                return
+
+    try:
+        api_params = _cached_schema['paths']['/api/charts']['get']['parameters']
+    except KeyError:
+        await ctx.send("❌ Error: `/api/charts` endpoint not found in the OpenAPI schema.")
+        return
+
+    valid_params = {}
+    for param in api_params:
+        name = param['name']
+        schema_info = param.get('schema', {})
         
-    # 2. Use a list of tuples for parameters (instead of a dict)
-    # This is crucial because a dict will overwrite 'sma=21' with 'sma=200'
+        param_type = schema_info.get('type')
+        if not param_type and 'anyOf' in schema_info:
+            types = [t.get('type') for t in schema_info['anyOf'] if t.get('type') != 'null']
+            param_type = types[0] if types else 'string'
+            
+        is_array = param_type == 'array'
+        item_type = schema_info.get('items', {}).get('type') if is_array else None
+        
+        valid_params[name] = {
+            'type': param_type,
+            'is_array': is_array,
+            'item_type': item_type,
+            'description': param.get('description', 'No description available.')
+        }
+
+    # --- 2. THE HELP MENU INTERCEPT ---
+    if symbol is None or symbol.lower() == 'help':
+        embed = discord.Embed(
+            title="📈 Chart Command Help",
+            description="**Usage:** `!chart2 <symbol> <timeframe> [indicators...]`\n**Example:** `!chart2 BTC/USDT 1h sma21 rsi14 vwap`",
+            color=discord.Color.blue()
+        )
+        
+        base_args_text = ""
+        indicators_text = ""
+        
+        for name, info in valid_params.items():
+            desc = info['description']
+            expected_type = info['item_type'] if info['is_array'] else info['type']
+            
+            # Create friendly hints based on the expected data type
+            type_hint = ""
+            if expected_type == 'integer':
+                type_hint = f"*(Expects number, e.g., `{name}20`)*"
+            elif expected_type == 'boolean':
+                type_hint = f"*(Toggle, just type `{name}`)*"
+
+            if name in ['symbol', 'timeframe', 'limit']:
+                base_args_text += f"**`{name}`**\n└ {desc}\n"
+            else:
+                indicators_text += f"**`{name}`** {type_hint}\n└ {desc}\n"
+        
+        embed.add_field(name="Base Arguments", value=base_args_text, inline=False)
+        embed.add_field(name="Available Indicators", value=indicators_text, inline=False)
+        
+        await ctx.send(embed=embed)
+        return
+
+    # --- 3. Enforce Required Arguments for normal execution ---
+    if timeframe is None:
+        await ctx.send("❌ **Missing Timeframe!**\nCorrect Usage: `!chart2 <symbol> <timeframe> [indicators...]`\nType `!chart2 help` for more info.")
+        return
+
+    # --- 4. Format the base positional arguments ---
+    formatted_symbol = symbol.upper()
+        
     query_params = [
         ('symbol', formatted_symbol),
         ('timeframe', timeframe.lower()),
-        ('download', 'true') # Always force the download flag
+        ('download', 'true')
     ]
     
-    # 3. Parse the dynamic indicators (e.g., 'sma21', 'kc20')
-    # This Regex matches letters first, then numbers: group(1)='sma', group(2)='21'
+    # --- 5. Parse and Validate Dynamic Indicators ---
     pattern = re.compile(r"^([a-zA-Z]+)(\d*)$")
+    errors = []
     
     for item in indicators:
         match = pattern.match(item.lower())
-        if match:
-            indicator_name = match.group(1)
-            indicator_value = match.group(2)
+        if not match:
+            errors.append(f"• `{item}` is improperly formatted. Expected letters followed by optional numbers (e.g., `sma21`).")
+            continue
             
-            # 2. THE FIX: If the regex didn't find any numbers, default to 'true'
-            if not indicator_value:
-                indicator_value = 'true'
-                
-            query_params.append((indicator_name, indicator_value))
+        indicator_name = match.group(1)
+        indicator_value = match.group(2)
+        
+        if not indicator_value:
+            indicator_value = 'true'
             
+        if indicator_name not in valid_params:
+            errors.append(f"• `{indicator_name}` is not a recognized parameter.")
+            continue
+            
+        param_info = valid_params[indicator_name]
+        expected_type = param_info['item_type'] if param_info['is_array'] else param_info['type']
+        
+        if expected_type == 'integer' and not indicator_value.isdigit():
+            errors.append(f"• `{indicator_name}` requires a number (e.g. `{indicator_name}20`).")
+            continue
+        elif expected_type == 'boolean' and indicator_value.lower() not in ['true', 'false', '1', '0']:
+            errors.append(f"• `{indicator_name}` is a toggle but received an invalid value.")
+            continue
+
+        query_params.append((indicator_name, indicator_value))
+        
+    if errors:
+        error_msg = "**Validation Errors:**\n" + "\n".join(errors) + "\n*Type `!chart2 help` for a list of valid indicators.*"
+        await ctx.send(error_msg)
+        return
+
     query_string = urllib.parse.urlencode(query_params)
     final_url = f"{base_url}?{query_string}"
     
     print(f"Generated URL: {final_url}")
-    # You would then pass 'final_url' into your Playwright function here
     
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
@@ -346,7 +447,7 @@ async def chart2(ctx, symbol: str, timeframe: str, *indicators):
     image_file = discord.File(image_stream, filename=file_name)
 
     embed = discord.Embed(
-        title='Here is the requested chart', 
+        title=f"{symbol.upper()} {timeframe.upper()} Chart", 
         color=discord.Color.teal()
     )
 
@@ -408,42 +509,6 @@ async def on_message(message):
         return
 
     await bot.process_commands(message)
-
-    # msg = message.content
-
-    # if msg.startswith('!chart'):
-
-    #     url = msg.split(' ')[1]
-
-    #     async with async_playwright() as p:
-    #         browser = await p.chromium.launch(headless=True)
-    #         page = await browser.new_page()
-
-    #         async with page.expect_download() as download_info:
-    #             await page.goto(url)
-                
-    #         download = await download_info.value        
-    #         temp_path = await download.path()
-            
-    #         with open(temp_path, 'rb') as f:
-    #             binary_content = f.read()
-                
-    #         await browser.close()
-
-    #     file_name = 'chart_image.png'
-    #     image_stream = io.BytesIO(binary_content)
-    #     image_file = discord.File(image_stream, filename=file_name)
-
-    #     embed = discord.Embed(
-    #         title='Here is the requested chart', 
-    #         color=discord.Color.teal()
-    #     )
-    
-    #     embed.set_image(url=f'attachment://{file_name}')
-    
-    #     await message.channel.send(embed=embed, file=image_file)
-
-    #     return
 
 
 bot.run(TOKEN)

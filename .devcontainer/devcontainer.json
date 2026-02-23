@@ -15,7 +15,8 @@
     "containerEnv": {
         "COMPOSE_PROJECT_NAME": "bereve-systems-dev_devcontainer",
         "COMPOSE_FILE": "/workspaces/bereve-systems/.devcontainer/docker-compose.yml",
-        "DJANGO_SETTINGS_MODULE": "config.settings"
+        "DJANGO_SETTINGS_MODULE": "config.settings",
+        "ENVIRON": "dev"
     },
     "postCreateCommand": "/workspaces/bereve-systems/.devcontainer/scripts/finalize.sh",
     "customizations": {

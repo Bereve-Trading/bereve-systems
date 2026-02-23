@@ -1,6 +1,8 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
+const ENVIRON = process.env.ENVIRON
+
 export default defineConfig({
     plugins: [sveltekit()],
     build: {
@@ -17,20 +19,23 @@ export default defineConfig({
         ],
         proxy: {
             '^/api/.*': {
-                target: 'http://backend-dev:8000/',
+                target: `http://backend-${ENVIRON}:8000/`,
                 changeOrigin: true,
-                cookieDomainRewrite: 'apps-dev.berevetrading.com'
+                cookieDomainRewrite: `apps${ENVIRON == 'dev' ? '-dev' : ''}.berevetrading.com`
             }
         },
     },
     server: {
         strictPort: true,
-        port: 5274,
+        port: 3000,
+        allowedHosts: [
+            'frontend-dev'
+        ],
         proxy: {
             '^/api/.*': {
-                target: 'http://localhost:8000/',
+                target: 'http://backend-dev:8000/',
                 changeOrigin: true,
-                cookieDomainRewrite: 'localhost'
+                cookieDomainRewrite: 'frontend-dev'
             }
         },
     },
