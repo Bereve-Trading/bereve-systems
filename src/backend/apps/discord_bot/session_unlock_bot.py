@@ -12,9 +12,9 @@ import discord
 from discord.ext import commands
 from discord import Thread
 
-from apps.session_bot.fx_messages import broadcast_fx_event, broadcast_fx_news  # keep your existing message logic
+from apps.discord_bot.fx_messages import broadcast_fx_event, broadcast_fx_news  # keep your existing message logic
 
-log = logging.getLogger('discord')
+log = logging.getLogger('django')
 
 # ─────────────────────────────────────────────
 #   CONFIG (READ FROM ENVIRONMENT)
@@ -47,7 +47,7 @@ CHANNEL_MAP = {
 scheduler = AsyncIOScheduler(timezone="UTC")
 
 # 🔹 Load FX events config (times & names)
-with open("apps/session_bot/fx_events.json", "r", encoding="utf-8") as f:
+with open("apps/discord_bot/fx_events.json", "r", encoding="utf-8") as f:
     FX_EVENTS = json.load(f)["events"]
 
 # ─────────────────────────────────────────────
@@ -295,7 +295,7 @@ _cached_schema = None
 async def chart2(ctx, symbol: str = None, timeframe: str = None, *indicators):
     global _cached_schema
     base_url = f'http://frontend-{ENVIRON}:3000/'
-    schema_url = f'http://backend-{ENVIRON}:8000/api/openapi.json'
+    schema_url = 'http://localhost:8000/api/openapi.json'
     
     # --- 1. Fetch & Parse the OpenAPI Schema (Needed for both help and validation) ---
     if not _cached_schema:

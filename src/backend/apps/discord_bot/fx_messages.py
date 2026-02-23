@@ -5,7 +5,7 @@ from aiohttp import ClientSession
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-log = logging.getLogger('discord')
+log = logging.getLogger('django')
 
 # Map session keys to flag emojis
 FLAG_MAP = {
