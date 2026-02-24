@@ -153,8 +153,8 @@
 
                     const smaData = data.candles.map((candle) => ({
                         time: candle.time,
-                        value: candle[`sma_${v}`],
-                        color: candle[`sma_${v}`] == candle.close ? 'transparent' : dynamicColor,
+                        value: candle[`sma_${v}`] ?? candle.close,
+                        color: candle[`sma_${v}`] === null ? 'transparent' : dynamicColor,
                     }));
                     
                     const smaSeries = chart.addSeries(LineSeries, {
@@ -182,8 +182,8 @@
 
                     const emaData = data.candles.map((candle) => ({
                         time: candle.time,
-                        value: candle[`ema_${v}`],
-                        color: candle[`ema_${v}`] == candle.close ? 'transparent' : dynamicColor,
+                        value: candle[`ema_${v}`] ?? candle.close,
+                        color: candle[`ema_${v}`] === null ? 'transparent' : dynamicColor,
                     }));
                     
                     const emaSeries = chart.addSeries(LineSeries, {
@@ -221,11 +221,11 @@
                 const rsiData = data.candles.map((candle) => ({
                     time: candle.time,
                     value: candle.rsi ?? 50,
+                    color: [null, 100].includes(candle.rsi) ? 'transparent' : '#7E57C2',
                 }));
 
                 const rsiSeries = chart.addSeries(LineSeries, {
-                    title: 'RSI',
-                    color: '#7E57C2',
+                    title: `RSI ${value}`,
                     lineWidth: 1,
                     priceLineVisible: false,
                     lastValueVisible: true,
@@ -358,7 +358,7 @@
                 }));
 
                 const mfiSeries = chart.addSeries(LineSeries, {
-                    title: 'MFI',
+                    title: `MFI ${value}`,
                     color: '#7E57C2',
                     lineWidth: 1,
                     priceLineVisible: false,
@@ -412,8 +412,8 @@
             if (indicator == 'kc' && value !== null) {
                 const kcMaData = data.candles.map((candle) => ({
                     time: candle.time,
-                    value: candle.kc_ma,
-                    color: candle.kc_ma == candle.close ? 'transparent' : 'white'
+                    value: candle.kc_ma ?? candle.close,
+                    color: candle.kc_ma === null ? 'transparent' : 'white'
                 }));
 
                 const kcMaSeries = chart.addSeries(LineSeries, {
@@ -426,8 +426,8 @@
 
                 const kcUpperData = data.candles.map((candle) => ({
                     time: candle.time,
-                    value: candle.kc_upper,
-                    color: candle.kc_ma == candle.close ? 'transparent' : 'red'
+                    value: candle.kc_upper ?? candle.close,
+                    color: candle.kc_upper === null ? 'transparent' : 'red'
                 }));
 
                 const kcUpperSeries = chart.addSeries(LineSeries, {
@@ -441,8 +441,8 @@
 
                 const kcLowerData = data.candles.map((candle) => ({
                     time: candle.time,
-                    value: candle.kc_lower,
-                    color: candle.kc_ma == candle.close ? 'transparent' : 'green'
+                    value: candle.kc_lower ?? candle.close,
+                    color: candle.kc_lower === null ? 'transparent' : 'green'
                 }));
 
                 const kcLowerSeries = chart.addSeries(LineSeries, {
@@ -454,6 +454,101 @@
                 }, 0);
                 kcLowerSeries.setData(kcLowerData);
             }
+
+            if (indicator == 'bb' && value !== null) {
+                const bbBasisData = data.candles.map((candle) => ({
+                    time: candle.time,
+                    value: candle.bb_basis ?? candle.close,
+                    color: candle.bb_basis === null ? 'transparent' : 'white'
+                }));
+
+                const bbBasisSeries = chart.addSeries(LineSeries, {
+                    title: `BB ${value}`,
+                    lineWidth: 1,
+                    priceLineVisible: false,
+                    lastValueVisible: true,
+                }, 0);
+                bbBasisSeries.setData(bbBasisData);
+
+                const bbUpperData = data.candles.map((candle) => ({
+                    time: candle.time,
+                    value: candle.bb_upper ?? candle.close,
+                    color: candle.bb_upper === null ? 'transparent' : 'red'
+                }));
+
+                const bbUpperSeries = chart.addSeries(LineSeries, {
+                    title: 'BB Upper',
+                    color: '#F23645',
+                    lineWidth: 1,
+                    priceLineVisible: false,
+                    lastValueVisible: true,
+                }, 0);
+                bbUpperSeries.setData(bbUpperData);
+
+                const bbLowerData = data.candles.map((candle) => ({
+                    time: candle.time,
+                    value: candle.bb_lower ?? candle.close,
+                    color: candle.bb_lower === null ? 'transparent' : 'green'
+                }));
+
+                const bbLowerSeries = chart.addSeries(LineSeries, {
+                    title: 'BB Lower',
+                    color: '#089981',
+                    lineWidth: 1,
+                    priceLineVisible: false,
+                    lastValueVisible: true,
+                }, 0);
+                bbLowerSeries.setData(bbLowerData);
+            }
+
+            if (indicator == 'gc' && value !== null) {
+                const gcBasisData = data.candles.map((candle) => ({
+                    time: candle.time,
+                    value: candle.gc_basis ?? candle.close,
+                    color: candle.gc_basis === null ? 'transparent' : 'cyan'
+                }));
+
+                const gcBasisSeries = chart.addSeries(LineSeries, {
+                    title: 'GC Basis',
+                    lineWidth: 2,
+                    priceLineVisible: false,
+                    lastValueVisible: true,
+                }, 0);
+                gcBasisSeries.setData(gcBasisData);
+
+                const gcUpperData = data.candles.map((candle) => ({
+                    time: candle.time,
+                    value: candle.gc_upper ?? candle.close,
+                    color: candle.gc_upper === null ? 'transparent' : 'cyan'
+                }));
+
+                const gcUpperSeries = chart.addSeries(LineSeries, {
+                    title: 'GC Upper',
+                    color: '#F23645',
+                    lineWidth: 1,
+                    lineStyle: LineStyle.LargeDashed,
+                    priceLineVisible: false,
+                    lastValueVisible: true,
+                }, 0);
+                gcUpperSeries.setData(gcUpperData);
+
+                const gcLowerData = data.candles.map((candle) => ({
+                    time: candle.time,
+                    value: candle.gc_lower ?? candle.close,
+                    color: candle.gc_lower === null ? 'transparent' : 'cyan'
+                }));
+
+                const gcLowerSeries = chart.addSeries(LineSeries, {
+                    title: 'GC Lower',
+                    color: '#089981',
+                    lineWidth: 1,
+                    lineStyle: LineStyle.LargeDashed,
+                    priceLineVisible: false,
+                    lastValueVisible: true,
+                }, 0);
+                gcLowerSeries.setData(gcLowerData);
+            }
+
         }
         for (let i = paneCounter; i >= 1; i--) {
             chart.panes()[i].setStretchFactor(0.5);

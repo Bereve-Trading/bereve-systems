@@ -377,6 +377,8 @@ async def chart2(ctx, symbol: str = None, timeframe: str = None, *indicators):
 
     # --- 4. Format the base positional arguments ---
     formatted_symbol = symbol.upper()
+    if not formatted_symbol.endswith('USDT'):
+        formatted_symbol += '/USDT'
         
     query_params = [
         ('symbol', formatted_symbol),

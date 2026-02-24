@@ -1,6 +1,6 @@
 from ninja import Router, Schema, Query, Field
 from typing import List, Optional
-from apps.bereve.utils.polars import compute_sma, compute_ema, compute_rsi, compute_stoch, compute_mfi, compute_keltner_channels, compute_vwap
+from apps.bereve.utils.polars import compute_sma, compute_ema, compute_rsi, compute_stoch, compute_mfi, compute_keltner_channels, compute_bb, compute_vwap, compute_gaussian_channel
 from apps.bereve.utils.output import print_msg
 from ccxt.base.errors import ExchangeNotAvailable
 import ccxt.async_support as ccxt
@@ -52,9 +52,17 @@ class ChartRequestSchema(Schema):
         None, 
         description = 'Keltner Channels (KC)'
     )
+    bb: Optional[int] = Field(
+        None, 
+        description = 'Bollinger Bands (BB)'
+    )
     vwap: bool = Field(
         False, 
         description = 'Volume Weighted Average Price (VWAP)'
+    )
+    gc: bool = Field(
+        False, 
+        description = 'Gaussian Channel (GC)'
     )
 
 
@@ -112,17 +120,33 @@ async def fetch_candles(cfg):
             )
 
         if length := cfg['kc']:
-            upper, lower, ma, atr = compute_keltner_channels(length)
+            upper, lower, ma = compute_keltner_channels(length)
             indicators += [
                 upper.alias('kc_upper'),
                 lower.alias('kc_lower'),
                 ma.alias('kc_ma')
             ]
 
+        if length := cfg['bb']:
+            upper, lower, basis = compute_bb(length)
+            indicators += [
+                upper.alias('bb_upper'),
+                lower.alias('bb_lower'),
+                basis.alias('bb_basis')
+            ]
+
         if cfg['vwap']:
             indicators.append(
                 compute_vwap().alias('vwap')
             )
+
+        if cfg['gc']:
+            upper, lower, basis= compute_gaussian_channel()
+            indicators += [
+                upper.alias('gc_upper'),
+                lower.alias('gc_lower'),
+                basis.alias('gc_basis')
+            ]
 
         return str(exchange), pl.DataFrame(
             ohlcv,
