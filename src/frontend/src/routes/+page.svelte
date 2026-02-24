@@ -501,7 +501,7 @@
                 bbLowerSeries.setData(bbLowerData);
             }
 
-            if (indicator == 'gc' && value !== null) {
+            if (indicator == 'gc' && value === true) {
                 const gcBasisData = data.candles.map((candle) => ({
                     time: candle.time,
                     value: candle.gc_basis ?? candle.close,
