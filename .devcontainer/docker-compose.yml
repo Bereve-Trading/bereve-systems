@@ -6,6 +6,9 @@ services:
     command: sleep infinity
     networks:
       - bereve-network
+    extra_hosts:
+      - backend-dev:127.0.0.1
+      - frontend-dev:127.0.0.1
     shm_size: 1gb
     init: true
 

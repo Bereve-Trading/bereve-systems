@@ -1,6 +1,7 @@
 aiodns
 aiohttp
 aiohttp_retry
+apscheduler
 ccxt
 cent
 Django
@@ -8,12 +9,15 @@ django-asgi-lifespan
 django-ninja
 discord.py
 orjson
+playwright
 polars
 prometheus-client
 psycopg[c]
 psycopg_pool
 pydantic
+pytz
 rich
 ruff
 uvicorn[standard]
 whitenoise
+

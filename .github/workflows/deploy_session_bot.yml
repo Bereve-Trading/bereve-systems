@@ -61,7 +61,15 @@ jobs:
         run: ssh vm 'chown -R github:docker /${{ env.DESTINATION_DIR }} && chmod -R g+rwx /${{ env.DESTINATION_DIR }}'
 
       - name: Build container
-        run: ssh vm 'docker compose -f ${{ env.COMPOSE_FILE }} build ${{ env.CONTAINER_NAME }} --build-arg DISCORD_AUTH_TOKEN="${{ secrets.DISCORD_AUTH_TOKEN }}" --build-arg DISCORD_GUILD_ID="${{ vars.DISCORD_GUILD_ID }}" --build-arg DISCORD_ASIA_CHANNEL_ID="${{ vars.DISCORD_ASIA_CHANNEL_ID }}" --build-arg DISCORD_LONDON_CHANNEL_ID="${{ vars.DISCORD_LONDON_CHANNEL_ID }}" --build-arg DISCORD_NY_CHANNEL_ID="${{ vars.DISCORD_NY_CHANNEL_ID }}" --build-arg DISCORD_TREE_BOT_ID="${{ vars.DISCORD_TREE_BOT_ID }}" --build-arg DISCORD_TREE_CHANNEL_ID="${{ vars.DISCORD_TREE_CHANNEL_ID }}"'
+        run: |
+          ssh vm 'docker compose -f ${{ env.COMPOSE_FILE }} build ${{ env.CONTAINER_NAME }} \
+            --build-arg DISCORD_AUTH_TOKEN="${{ secrets.DISCORD_AUTH_TOKEN }}" \
+            --build-arg DISCORD_GUILD_ID="${{ vars.DISCORD_GUILD_ID }}" \
+            --build-arg DISCORD_ASIA_CHANNEL_ID="${{ vars.DISCORD_ASIA_CHANNEL_ID }}" \
+            --build-arg DISCORD_LONDON_CHANNEL_ID="${{ vars.DISCORD_LONDON_CHANNEL_ID }}" \
+            --build-arg DISCORD_NY_CHANNEL_ID="${{ vars.DISCORD_NY_CHANNEL_ID }}" \
+            --build-arg DISCORD_TREE_BOT_ID="${{ vars.DISCORD_TREE_BOT_ID }}" \
+            --build-arg DISCORD_TREE_CHANNEL_ID="${{ vars.DISCORD_TREE_CHANNEL_ID }}"'
 
       - name: Start container
         run: ssh vm 'docker compose -f ${{ env.COMPOSE_FILE }} up --force-recreate --detach ${{ env.CONTAINER_NAME }}'
