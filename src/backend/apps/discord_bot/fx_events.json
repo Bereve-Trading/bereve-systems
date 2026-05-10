@@ -20,7 +20,7 @@
     },
     {
       "name": "LondonClose_NewYorkOpen",
-      "time_local": "09:00",
+      "time_local": "08:00",
       "timezone": "America/New_York",
       "channels": ["LONDON", "NY"],
       "message": "New York FX session open — NY desk is now active and overlaping with London FX session. Maximum global liquidity. Asia and London desks are closed.",
