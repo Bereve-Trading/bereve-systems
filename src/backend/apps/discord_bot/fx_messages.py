@@ -80,8 +80,8 @@ async def broadcast_fx_event(bot, event, channel_map):
         )
 
         embed.add_field(
-            name="⏰ Session Time (UTC)",
-            value=f"`{session_time}`",
+            name="⏰ Session Time",
+            value=session_time,
             inline=True
         )
 
