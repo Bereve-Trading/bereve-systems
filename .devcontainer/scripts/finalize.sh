@@ -7,7 +7,7 @@ sudo apt install -y git-lfs net-tools iputils-ping netcat-openbsd
 
 echo -e "\n>> Running: pip install..\n"
 sudo pip install --upgrade pip
-pip install -r ./src/backend/requirements.txt -r ./src/session_bot/requirements.txt
+pip install -r ./src/backend/requirements.txt
 playwright install --with-deps chromium
 
 echo -e "\n>> Running: npm install..\n"

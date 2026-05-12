@@ -43,7 +43,9 @@ async def broadcast_fx_event(bot, event, channel_map):
     channel_keys = event.get("channels", [])
     name = event.get("name", "FX Session")
     message_text = event.get("message", "")
-    session_time = event.get("time_utc", "??:??")
+    time_local = event.get("time_local", "??:??")
+    timezone_str = event.get("timezone", "UTC")
+    session_time = f"{time_local} {timezone_str}"
 
     volatility = event.get("volatility", "Moderate")
     strategy = event.get("strategy", "Look for clean setups at session opens and closes.")
@@ -78,8 +80,8 @@ async def broadcast_fx_event(bot, event, channel_map):
         )
 
         embed.add_field(
-            name="⏰ Session Time (UTC)",
-            value=f"`{session_time}`",
+            name="⏰ Session Time",
+            value=session_time,
             inline=True
         )
 

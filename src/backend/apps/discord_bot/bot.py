@@ -205,10 +205,10 @@ async def fx_schedule(ctx):
     """Show all configured FX session times."""
     lines = []
     for event in FX_EVENTS:
-        lines.append(f"**{event['name']}** – `{event['time_utc']} UTC` → {', '.join(event['channels'])}")
+        lines.append(f"**{event['name']}** – `{event['time_local']} {event['timezone']}` → {', '.join(event['channels'])}")
 
     text = "\n".join(lines)
-    await ctx.send(f"📅 **FX Session Schedule (UTC)**\n{text}")
+    await ctx.send(f"📅 **FX Session Schedule**\n{text}")
 
 
 @bot.command(name="fx_all_now")
@@ -470,20 +470,22 @@ def schedule_fx_events(bot: commands.Bot):
     """
     for event in FX_EVENTS:
         name = event["name"]
-        time_utc = event["time_utc"]
-        hour, minute = map(int, time_utc.split(":"))
+        time_local = event.get("time_local", "00:00")
+        tz = event.get("timezone", "UTC")
+        hour, minute = map(int, time_local.split(":"))
 
         scheduler.add_job(
             run_fx_event,
             "cron",
             hour=hour,
             minute=minute,
+            timezone=tz,
             args=[bot, event, CHANNEL_MAP],
             id=name,
             replace_existing=True,
         )
 
-        log.info(f"[FX scheduled] {name} at {time_utc} UTC")
+        log.info(f"[FX scheduled] {name} at {time_local} {tz}")
 
     scheduler.start()
 
